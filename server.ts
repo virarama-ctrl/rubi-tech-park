@@ -1,6 +1,7 @@
 import './src/server/env';
 import express, { Request, Response, NextFunction } from 'express';
 import http from 'node:http';
+import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { crmStorage } from './src/server/storage';
@@ -1975,6 +1976,20 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
     return;
   }
   next(err);
+});
+
+// Explicit Web App Manifest route with application/manifest+json MIME type
+app.get('/manifest.webmanifest', (_req: Request, res: Response) => {
+  const distManifest = path.resolve(process.cwd(), 'dist', 'manifest.webmanifest');
+  const publicManifest = path.resolve(process.cwd(), 'public', 'manifest.webmanifest');
+  const manifestPath =
+    process.env.NODE_ENV === 'production' && fs.existsSync(distManifest)
+      ? distManifest
+      : publicManifest;
+
+  res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.sendFile(manifestPath);
 });
 
 // Vite Frontend Middleware / Static Serve

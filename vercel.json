@@ -15,13 +15,28 @@
       "includeFiles": "{api/_server.cjs,firebase-applet-config.json}"
     }
   },
+  "headers": [
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/((?!create-order$|verify-payment$|payments/config$|payments/health$).*)",
       "destination": "/api/index"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|manifest\\.webmanifest$|pwa-.*\\.png$|robots\\.txt$|sitemap\\.xml$|assets/).*)",
       "destination": "/index.html"
     }
   ]
