@@ -12,6 +12,7 @@ export type PageRoute =
   | 'about'
   | 'contact'
   | 'privacy-policy'
+  | 'privacy-policy/rubi-mine'
   | 'terms'
   | 'refund-policy'
   | 'service-delivery-policy'

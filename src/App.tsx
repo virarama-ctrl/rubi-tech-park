@@ -19,11 +19,13 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
+import { RubiMinePrivacyPolicyPage } from './pages/RubiMinePrivacyPolicyPage';
 import { TermsPage } from './pages/TermsPage';
 import { RefundPolicyPage } from './pages/RefundPolicyPage';
 import { ServiceDeliveryPolicyPage } from './pages/ServiceDeliveryPolicyPage';
 import { SubscriptionPolicyPage } from './pages/SubscriptionPolicyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { resolveRouteFromLocation } from './utils/routing';
 
 import { AdminLoginPage } from './pages/AdminLoginPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
@@ -46,17 +48,17 @@ function AppContent() {
   // Sync route with window.location.hash and window.location.pathname for deep linking
   useEffect(() => {
     const handleRouteChange = () => {
-      const rawHash = window.location.hash.replace(/^#\/?/, '');
-      const rawPath = window.location.pathname.replace(/^\//, '');
-      const rawTarget = rawHash || rawPath;
-      const [target, queryStr] = rawTarget.split('?');
+      const hasAdminToken = Boolean(
+        sessionStorage.getItem('rtp_admin_token') || sessionStorage.getItem('edh_admin_token')
+      );
+      const { route, queryStr } = resolveRouteFromLocation(
+        window.location.pathname,
+        window.location.hash,
+        window.location.search,
+        hasAdminToken
+      );
 
-      if (!target) {
-        setCurrentRoute('home');
-        return;
-      }
-
-      if (target === 'checkout' && queryStr) {
+      if (route === 'checkout' && queryStr) {
         const params = new URLSearchParams(queryStr);
         const qPlan = params.get('plan');
         const qMode = params.get('mode') === 'subscription' ? 'subscription' : 'one_time';
@@ -70,50 +72,7 @@ function AppContent() {
         }));
       }
 
-      // Map friendly aliases
-      if (target === 'admin' || target === 'admin/dashboard') {
-        const token = sessionStorage.getItem('rtp_admin_token') || sessionStorage.getItem('edh_admin_token');
-        if (!token) {
-          setCurrentRoute('admin-login');
-        } else {
-          setCurrentRoute('admin-dashboard');
-        }
-        return;
-      }
-
-      if (target === 'admin/login') {
-        setCurrentRoute('admin-login');
-        return;
-      }
-
-      const validRoutes: PageRoute[] = [
-        'home',
-        'services',
-        'service-business-websites',
-        'service-ecommerce',
-        'service-custom-crm',
-        'service-crm-integration',
-        'service-ai-automation',
-        'pricing',
-        'subscriptions',
-        'portfolio',
-        'about',
-        'contact',
-        'privacy-policy',
-        'terms',
-        'refund-policy',
-        'service-delivery-policy',
-        'subscription-policy',
-        'checkout',
-        'admin-login',
-        'admin-dashboard'
-      ];
-
-      if (validRoutes.includes(target as PageRoute)) {
-        setCurrentRoute(target as PageRoute);
-      } else {
-        setCurrentRoute('not-found');
-      }
+      setCurrentRoute(route);
     };
 
     // Initialize from current location
@@ -203,6 +162,11 @@ function AppContent() {
       case 'privacy-policy':
         pageTitle = language === 'ta' ? 'தனியுரிமைக் கொள்கை | ரூபி டெக் பார்க்' : 'Privacy Policy | RUBI TECH PARK';
         break;
+      case 'privacy-policy/rubi-mine':
+        pageTitle = 'RUBI MINE Privacy Policy | RUBI TECH PARK';
+        metaDescription =
+          'Official Privacy Policy for the RUBI MINE Android mobile game by RUBI TECH PARK, covering Google Sign-In, Firebase Cloud Storage, Firebase Analytics, Google AdMob, and Google Play Billing.';
+        break;
       case 'terms':
         pageTitle = language === 'ta' ? 'விதிமுறைகள் மற்றும் நிபந்தனைகள் | ரூபி டெக் பார்க்' : 'Terms & Conditions of Service | RUBI TECH PARK';
         break;
@@ -241,9 +205,23 @@ function AppContent() {
 
   const navigateTo = (route: PageRoute) => {
     setCurrentRoute(route);
+    if (route === 'privacy-policy/rubi-mine' || route === 'privacy-policy') {
+      window.history.pushState(null, '', `/${route}`);
+      return;
+    }
+
     if (route === 'home') {
-      window.location.hash = '';
-    } else if (route === 'admin-dashboard') {
+      if (window.location.pathname !== '/' || window.location.hash) {
+        window.history.pushState(null, '', '/');
+      }
+      return;
+    }
+
+    if (window.location.pathname !== '/') {
+      window.history.replaceState(null, '', '/');
+    }
+
+    if (route === 'admin-dashboard') {
       window.location.hash = '#/admin';
     } else if (route === 'admin-login') {
       window.location.hash = '#/admin/login';
@@ -331,6 +309,8 @@ function AppContent() {
         );
       case 'privacy-policy':
         return <PrivacyPolicyPage onNavigate={navigateTo} />;
+      case 'privacy-policy/rubi-mine':
+        return <RubiMinePrivacyPolicyPage onNavigate={navigateTo} />;
       case 'terms':
         return <TermsPage onNavigate={navigateTo} />;
       case 'refund-policy':

@@ -101,6 +101,34 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
             {isTa ? ' அல்லது +91 82205 50829 என்ற எண்ணில் தொடர்பு கொள்ளவும். 72 வணிக மணி நேரத்திற்குள் பதிலளிக்கப்படும்.' : ' or calling +91 82205 50829. Requests are processed within 72 business hours.'}
           </p>
         </section>
+
+        <section className="pt-6 border-t border-[#D5DEE8] dark:border-[#30445B] space-y-3">
+          <h2 className="text-base font-bold text-[#182638] dark:text-[#F1F5F9] font-display">
+            {isTa ? 'தயாரிப்பு சார்ந்த தனியுரிமைக் கொள்கைகள்' : 'Product-Specific Privacy Policies'}
+          </h2>
+          <div className="rounded-xl border border-[#D5DEE8] dark:border-[#30445B] bg-white dark:bg-[#17263A] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="space-y-1">
+              <div className="text-sm font-semibold text-[#182638] dark:text-[#F1F5F9]">
+                RUBI MINE Privacy Policy
+              </div>
+              <p className="text-xs text-[#526477] dark:text-[#B8C5D4]">
+                {isTa
+                  ? 'RUBI MINE ஆண்ட்ராய்டு மொபைல் கேமிற்கான தனிப்பட்ட தனியுரிமைக் கொள்கை.'
+                  : 'Dedicated Privacy Policy for the RUBI MINE Android mobile game.'}
+              </p>
+            </div>
+            <a
+              href="/privacy-policy/rubi-mine"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('privacy-policy/rubi-mine');
+              }}
+              className="inline-flex items-center justify-center px-4 py-2 rounded-lg text-xs font-semibold bg-[#315D82] hover:bg-[#274C6C] dark:bg-[#416F98] dark:hover:bg-[#4B7EA9] text-white transition-colors shrink-0"
+            >
+              RUBI MINE Privacy Policy
+            </a>
+          </div>
+        </section>
       </div>
     </div>
   );
