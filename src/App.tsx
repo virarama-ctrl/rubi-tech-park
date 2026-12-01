@@ -21,6 +21,7 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { RubiMinePrivacyPolicyPage } from './pages/RubiMinePrivacyPolicyPage';
 import { TermsPage } from './pages/TermsPage';
+import { RubiMineTermsPage } from './pages/RubiMineTermsPage';
 import { RefundPolicyPage } from './pages/RefundPolicyPage';
 import { ServiceDeliveryPolicyPage } from './pages/ServiceDeliveryPolicyPage';
 import { SubscriptionPolicyPage } from './pages/SubscriptionPolicyPage';
@@ -170,6 +171,11 @@ function AppContent() {
       case 'terms':
         pageTitle = language === 'ta' ? 'விதிமுறைகள் மற்றும் நிபந்தனைகள் | ரூபி டெக் பார்க்' : 'Terms & Conditions of Service | RUBI TECH PARK';
         break;
+      case 'terms-and-conditions/rubi-mine':
+        pageTitle = 'RUBI MINE Terms & Conditions | RUBI TECH PARK';
+        metaDescription =
+          'Read the Terms and Conditions for RUBI MINE, including gameplay rules, virtual rewards, advertisements, Google Play purchases and user responsibilities.';
+        break;
       case 'refund-policy':
         pageTitle = language === 'ta' ? 'ரத்து & பணத்தைத் திரும்பப் பெறும் கொள்கை | ரூபி டெக் பார்க்' : 'Cancellation & Refund Policy | RUBI TECH PARK';
         break;
@@ -201,11 +207,32 @@ function AppContent() {
     if (metaDescTag) {
       metaDescTag.setAttribute('content', metaDescription);
     }
+
+    const canonicalUrlMap: Partial<Record<PageRoute, string>> = {
+      'privacy-policy/rubi-mine': 'https://rubitechpark.live/privacy-policy/rubi-mine',
+      'terms-and-conditions/rubi-mine': 'https://rubitechpark.live/terms-and-conditions/rubi-mine'
+    };
+    const canonicalHref = canonicalUrlMap[currentRoute];
+    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonicalHref) {
+      if (!canonicalLink) {
+        canonicalLink = document.createElement('link');
+        canonicalLink.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonicalLink);
+      }
+      canonicalLink.setAttribute('href', canonicalHref);
+    } else if (canonicalLink) {
+      canonicalLink.remove();
+    }
   }, [currentRoute, language]);
 
   const navigateTo = (route: PageRoute) => {
     setCurrentRoute(route);
-    if (route === 'privacy-policy/rubi-mine' || route === 'privacy-policy') {
+    if (
+      route === 'privacy-policy/rubi-mine' ||
+      route === 'privacy-policy' ||
+      route === 'terms-and-conditions/rubi-mine'
+    ) {
       window.history.pushState(null, '', `/${route}`);
       return;
     }
@@ -313,6 +340,8 @@ function AppContent() {
         return <RubiMinePrivacyPolicyPage onNavigate={navigateTo} />;
       case 'terms':
         return <TermsPage onNavigate={navigateTo} />;
+      case 'terms-and-conditions/rubi-mine':
+        return <RubiMineTermsPage onNavigate={navigateTo} />;
       case 'refund-policy':
         return <RefundPolicyPage onNavigate={navigateTo} />;
       case 'service-delivery-policy':

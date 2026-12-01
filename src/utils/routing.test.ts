@@ -60,4 +60,35 @@ test('handles admin aliases and unknown subpaths safely', () => {
   assert.equal(resolveRouteFromLocation('/admin', '', '', false).route, 'admin-login');
   assert.equal(resolveRouteFromLocation('/admin', '', '', true).route, 'admin-dashboard');
   assert.equal(resolveRouteFromLocation('/privacy-policy/other-app', '').route, 'not-found');
+  assert.equal(resolveRouteFromLocation('/terms-and-conditions/other-app', '').route, 'not-found');
+});
+
+test('resolves dedicated RUBI MINE terms & conditions route while preserving general terms route', () => {
+  assert.deepEqual(resolveRouteFromLocation('/terms', ''), {
+    route: 'terms',
+    queryStr: ''
+  });
+  assert.deepEqual(resolveRouteFromLocation('/', '#/terms'), {
+    route: 'terms',
+    queryStr: ''
+  });
+  assert.deepEqual(resolveRouteFromLocation('/terms-and-conditions/rubi-mine', ''), {
+    route: 'terms-and-conditions/rubi-mine',
+    queryStr: ''
+  });
+  assert.deepEqual(resolveRouteFromLocation('/terms-and-conditions/rubi-mine/', ''), {
+    route: 'terms-and-conditions/rubi-mine',
+    queryStr: ''
+  });
+  assert.deepEqual(
+    resolveRouteFromLocation('/terms-and-conditions/rubi-mine', '', '?utm_source=googleplay'),
+    {
+      route: 'terms-and-conditions/rubi-mine',
+      queryStr: 'utm_source=googleplay'
+    }
+  );
+  assert.deepEqual(resolveRouteFromLocation('/', '#/terms-and-conditions/rubi-mine'), {
+    route: 'terms-and-conditions/rubi-mine',
+    queryStr: ''
+  });
 });

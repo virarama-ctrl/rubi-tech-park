@@ -284,6 +284,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   {t.footer.subscriptionPolicy}
                 </button>
               </li>
+              <li>
+                <a
+                  href="/terms-and-conditions/rubi-mine"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('terms-and-conditions/rubi-mine');
+                  }}
+                  className="hover:text-[#315D82] dark:hover:text-[#6F9FC5] transition-colors cursor-pointer text-left inline-block"
+                >
+                  RUBI MINE Terms &amp; Conditions
+                </a>
+              </li>
               <li className="pt-2 text-[11px] text-[#526477] dark:text-[#B8C5D4] leading-relaxed">
                 <span>{language === 'ta' ? 'அனைத்து வணிக விலைப்பட்டியல்களுக்கும் 18% ஜிஎஸ்டி மற்றும் வரி ரசீது பொருந்தும்.' : 'All commercial invoices include 18% GST calculation with digital payment receipts.'}</span>
               </li>

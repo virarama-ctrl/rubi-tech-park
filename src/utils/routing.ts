@@ -16,6 +16,7 @@ export const VALID_PAGE_ROUTES: readonly PageRoute[] = [
   'privacy-policy',
   'privacy-policy/rubi-mine',
   'terms',
+  'terms-and-conditions/rubi-mine',
   'refund-policy',
   'service-delivery-policy',
   'subscription-policy',
